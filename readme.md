@@ -41,7 +41,7 @@ mpirun -np 8 python supermer.py \
 * `--output`: 输出目录（会自动创建）。
 * `--layer`: 模型总层数。
 * `--mp`: TP。
-* `--dp-moe`: MoE 的数据并行度（默认为 0）。
+* `--dp-moe-degree`: MoE 的数据并行度（默认为 0）。
 * `--ema`: 加载ZCC 产出的 EMA 权重。
 * `--safe-tensors` 将 MP shard 合并为 safetensors（1 是，0 否，默认输出 HDF5）。
 * `--cast_bf16` 转出 safetensors的时候必须指定。
@@ -61,7 +61,7 @@ output/
 
 ## TODO:
 
-* output torch tensor (😄)
+* suport **EP**
 
 
 ## FQA
