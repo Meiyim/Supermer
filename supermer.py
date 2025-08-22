@@ -14,7 +14,7 @@ import numpy
 import os
 import re
 import numpy as np
-from functools import partial
+from functools import partial, reduce
 import json
 import tarfile
 import hashlib
@@ -78,10 +78,10 @@ def load_all_ckpt(path, is_ema, dp_moe_degree, no_shard):
     load_all_ckpt
     """
     ret = defaultdict(dict)
-    with open(os.path.join(path, "model_meta.json"), "r") as inf:
-        meta = json.loads(inf.read())
 
     if not no_shard:
+        with open(os.path.join(path, "model_meta.json"), "r") as inf:
+            meta = json.loads(inf.read())
         meta_list = [v["param_meta"] for k, v in meta["sharding_metas"].items()]
         merged_meta = {}
         for m in meta_list:
@@ -136,8 +136,9 @@ def load_all_ckpt(path, is_ema, dp_moe_degree, no_shard):
         ret[(pp, sd, tp, moe)].update(state_dict)
 
     if no_shard:
-        merged_meta = {k: (v.shape,) for sd in ret.values() for k, v in sd.items()}
-
+        merged_meta = {k: (v.shape,) for sd in ret.values() for k, v in sd.items() for sd in ret.values()}
+        all_merged_meta = COMM.allgather(merged_meta)
+        merged_meta = reduce(lambda x, y: dict(x, **y), all_merged_meta)
     return ret, merged_meta
 
 
